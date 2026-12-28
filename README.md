@@ -1,6 +1,6 @@
 # Labeler
 
-Labels for the Fichero / AiYin D11s printer, on Android and in your browser. Rust owns text shaping/rasterization, maximum-fit typography, cable geometry, bitmap packing and the printer command sequence. Android uses the engine through JNI; the website compiles the same code to WebAssembly. No account, API key or cloud rendering.
+Labels for the Fichero / AiYin D11s printer, on Android and in your browser. The web app also supports the D11 Pro. Rust owns text shaping/rasterization, maximum-fit typography, cable geometry, bitmap packing and the printer command sequence. Android uses the engine through JNI; the website compiles the same code to WebAssembly. No account, API key or cloud rendering.
 
 **[Open Labeler online](https://pawelchcki.github.io/labeler/)** · [Source](https://github.com/pawelchcki/labeler)
 

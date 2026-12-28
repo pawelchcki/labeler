@@ -200,7 +200,7 @@ $('connect').addEventListener('click', async () => {
   offeredFirmware = null; $('firmware-vendor-link').hidden = true;
   $('confirm-firmware').checked = false;
   controls();
-  status('Choose your Fichero or D11s printer in the Bluetooth dialog.');
+  status('Choose your Fichero, D11s or D11 Pro printer in the Bluetooth dialog.');
   try {
     const name = await transport.connect();
     status(`Connected to ${name}. Ready to print.`, 'success');

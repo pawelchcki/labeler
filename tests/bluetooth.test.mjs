@@ -14,7 +14,7 @@ async function fixture(t, settings = {}) {
   await emulator.call(settings);
   const listeners = new Map(), notices = new Map(), writes = [];
   const device = {
-    name: 'FICHERO_TEST_BLE',
+    name: settings.name || 'FICHERO_5836_BLE',
     addEventListener(type, fn) { listeners.set(type, fn); },
     removeEventListener(type) { listeners.delete(type); },
     gatt: {
@@ -54,6 +54,8 @@ async function fixture(t, settings = {}) {
       if (settings.slowRaster && !injected && bytes[0] === 0x1d && bytes[1] === 0x76) await new Promise(resolve => setTimeout(resolve, 110));
       const reply = await emulator.call({ feed: toHex(bytes) });
       assert.equal(reply.ok, true, reply.error);
+      // D11 Pro firmware 1.37 sends no reply to the paper-type command.
+      if (settings.model === 'D11 pro' && toHex(bytes) === '10ff8400') return;
       for (const response of reply.value.replies) emit(toHex(bytes) === '10ff20f0' && settings.model ? toHex(new TextEncoder().encode(settings.model)) : response);
       if (!injected && bytes[0] === 0x1d && bytes[1] === 0x76) {
         injected = true;
@@ -68,14 +70,14 @@ async function fixture(t, settings = {}) {
     bluetooth: { requestDevice(options) {
       chooserCalled = true;
       assert.ok(options.optionalServices.includes(SERVICE_UUID));
-      assert.ok(options.filters.some(filter => filter.namePrefix === 'FICHERO_5836'));
+      assert.ok(options.filters.some(filter => device.name.startsWith(filter.namePrefix)), `The chooser must list ${device.name}`);
       return Promise.resolve(device);
     } },
     timing: { chunk: 0, fragments: 1, reply: 80, complete: 40, poll: 0, busy: 200, write: settings.stallRaster ? 10 : 5000 },
   });
   const connecting = transport.connect();
   assert.equal(chooserCalled, true, 'The chooser must run synchronously within the user gesture');
-  if (settings.model && settings.model !== 'D11s') { await assert.rejects(connecting, /Unsupported printer model/); return { transport, emulator, writes, emit }; }
+  if (settings.unsupported) { await assert.rejects(connecting, /Unsupported printer model/); return { transport, emulator, writes, emit }; }
   await connecting;
   t.after(() => transport.disconnect());
   return { transport, emulator, writes, emit };
@@ -188,7 +190,7 @@ test('Low battery blocks raster transmission', async t => {
 });
 
 test('Model is verified over the wire rather than trusted from the Bluetooth name', async t => {
-  const { transport, writes } = await fixture(t, { model: 'D12' });
+  const { transport, writes } = await fixture(t, { model: 'D12', unsupported: true });
   assert.equal(transport.connected, false);
   assert.equal(transport.verified, false);
   assert.equal(writes.length, 1);
@@ -224,6 +226,13 @@ test('Slow writes reduce pacing; diagnostics report host bytes and never log lab
   await transport.readDiagnostics();
   assert.equal(transport.identity.battery, 85);
   assert.equal(transport.identity.model, 'D11s');
+});
+
+test('D11 Pro is listed, accepted and prints the same sequence', async t => {
+  const { transport, emulator } = await fixture(t, { name: 'D11 pro_TEST_BLE', model: 'D11 pro' });
+  const { plan, steps } = protocol({ text: 'garage' });
+  await transport.execute(steps);
+  assert.equal((await emulator.call({ snapshot: true })).value.pages[0].raster, plan.raster);
 });
 
 test('Health probes and pacing changes cannot interleave with a print', async t => {
