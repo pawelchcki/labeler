@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173e33">
   <meta name="labeler-build" content="__BUILD_HASH__">
-  <meta name="description" content="Make perfectly fitted labels for your Fichero or D11s printer. Large text, cable wraps, and direct Bluetooth printing. Everything stays on your device.">
+  <meta name="description" content="Make perfectly fitted labels for your Fichero, D11s or D11 Pro printer. Large text, cable wraps, and direct Bluetooth printing. Everything stays on your device.">
   <title>Labeler — Say it. Size it. Stick it.</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -17,7 +17,7 @@
     <div class="header-right"><span class="local-badge"><span class="dot"></span> On your device</span><a class="source-link" href="https://github.com/pawelchcki/labeler" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a></div>
   </header>
   <main>
-    <div class="intro"><div><p class="eyebrow">A LITTLE ORDER GOES A LONG WAY</p><h1>Say it. Size it. Stick it.</h1><p class="intro-copy">A home for every cable, box, and thing you keep.</p></div><div class="printer-type"><span class="tiny-label">MADE FOR</span><strong>Fichero / D11s</strong><span>30 × 14 mm labels · Bluetooth</span></div></div>
+    <div class="intro"><div><p class="eyebrow">A LITTLE ORDER GOES A LONG WAY</p><h1>Say it. Size it. Stick it.</h1><p class="intro-copy">A home for every cable, box, and thing you keep.</p></div><div class="printer-type"><span class="tiny-label">MADE FOR</span><strong>Fichero / D11s / D11 Pro</strong><span>30 × 14 mm labels · Bluetooth</span></div></div>
     <div id="browser-notice" class="notice" role="status" hidden></div>
     <div id="app-update" class="update-notice" role="status" hidden><span>A new version is ready. Finish your label, then load the update.</span><button id="load-update" type="button" class="secondary-button">Load update</button></div>
     <div class="workspace">
@@ -45,7 +45,7 @@
       <summary>Printer diagnostics <span>Bandwidth, protocol log &amp; firmware</span></summary>
       <div class="diagnostics-body">
         <div class="diagnostic-actions"><button type="button" id="check-health" class="secondary-button" disabled>Check health</button><button type="button" id="wake-printer" class="secondary-button" disabled>Wake / check printer</button><button type="button" id="export-diagnostics" class="text-button">Export diagnostics ↓</button></div>
-        <p id="device-details">Connect a D11s printer to read its identity, firmware and battery.</p>
+        <p id="device-details">Connect a D11s or D11 Pro printer to read its identity, firmware and battery.</p>
         <div class="health-grid" id="health-stats"><div><span>Transfer average</span><strong id="stat-rate">—</strong></div><div><span>Write avg / peak</span><strong id="stat-latency">—</strong></div><div><span>Reply time</span><strong id="stat-reply">—</strong></div><div><span>Sent / received</span><strong id="stat-bytes">0 / 0 B</strong></div><div><span>Packets TX / RX</span><strong id="stat-packets">0 / 0</strong></div><div><span>Timeouts / disconnects</span><strong id="stat-errors">0 / 0</strong></div><div><span>Fault / discard reports</span><strong id="stat-reports">0 / 0</strong></div><div><span>Packet / pacing</span><strong id="stat-pacing">200 B / 20 ms</strong></div></div>
         <svg id="bandwidth-graph" viewBox="0 0 400 64" role="img" aria-label="Recent transfer throughput trend"><path id="bandwidth-line" d="M0 60H400"/></svg>
         <label class="pacing-control" for="gentle-pacing"><input type="checkbox" id="gentle-pacing"> Gentle transfer: 100-byte packets with at least 40 ms spacing</label>

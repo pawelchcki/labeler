@@ -97,7 +97,7 @@ export class D11sTransport {
     // Invoke the chooser before any await, while the user gesture is active.
     let selection;
     try { selection = this.bluetooth.requestDevice({
-      filters: [{ namePrefix: 'FICHERO_5836' }, { namePrefix: 'D11s' }, { namePrefix: 'D11S' }, { namePrefix: 'MULLER_6473' }], optionalServices: [SERVICE_UUID],
+      filters: [{ namePrefix: 'FICHERO_5836' }, { namePrefix: 'D11s' }, { namePrefix: 'D11S' }, { namePrefix: 'D11 pro' }, { namePrefix: 'MULLER_6473' }], optionalServices: [SERVICE_UUID],
     }); } catch (error) { this.connecting = false; throw error; }
     try {
       const device = await selection; this.device = device;
@@ -113,7 +113,7 @@ export class D11sTransport {
       this.notifier.addEventListener('characteristicvaluechanged', this.onNotification);
       await deadline(this.notifier.startNotifications(), 10000, 'Could not enable printer replies.');
       this.identity.model = await this.textQuery('10ff20f0');
-      if (this.identity.model.toLowerCase() !== 'd11s') throw new Error(`Unsupported printer model: ${this.identity.model || 'unknown'}. This page requires D11s.`);
+      if (!['d11s', 'd11 pro'].includes(this.identity.model.toLowerCase())) throw new Error(`Unsupported printer model: ${this.identity.model || 'unknown'}. This page requires D11s or D11 Pro.`);
       this.verified = true; this.stats.phase = 'Ready'; this.record('identity', { model: this.identity.model });
       this.onState({ connected: true, name: device.name || 'D11s printer' }); this.emitHealth();
       return device.name || 'D11s printer';
@@ -214,11 +214,13 @@ export class D11sTransport {
   }
   async execute(steps, engine = this.engine, { onStarted = () => {}, onProgress = () => {} } = {}) {
     if (this.occupied) throw new Error('A label is already printing or another operation is active.');
-    if (!this.verified) throw new Error('Connect a verified D11s printer first.');
+    if (!this.verified) throw new Error('Connect a verified D11s or D11 Pro printer first.');
     this.executing = true; this.jobError = null; this.stats.lastError = '';
     try {
       for (const step of steps) {
         const data = bytesFromHex(step.hex);
+        // D11 Pro firmware 1.37 sends no reply to the paper-type command.
+        const silent = step.hex === '10ff8400' && this.identity.model.toLowerCase() === 'd11 pro';
         this.stats.phase = step.starts_print ? 'Sending label' : step.wait === 'complete' ? 'Waiting for printer' : 'Preparing label'; this.emitHealth();
         if (step.wait === 'status') {
           const end = Date.now() + this.timing.busy;
@@ -231,7 +233,7 @@ export class D11sTransport {
             if (Date.now() >= end) throw new Error('The printer is still busy. Check the label before retrying.');
             await sleep(this.timing.poll);
           }
-        } else if (step.wait === 'ack' || step.wait === 'complete') {
+        } else if (!silent && (step.wait === 'ack' || step.wait === 'complete')) {
           const reply = await this.query(data, step.wait === 'complete' ? this.timing.complete : this.timing.reply);
           await engine({ op: 'reply', mode: step.wait, raster: toHex(reply) });
         } else {
